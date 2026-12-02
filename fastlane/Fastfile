@@ -1,0 +1,47 @@
+default_platform(:ios)
+
+PROJECT = "ShopDDD.xcodeproj"
+SCHEME = "ShopDDD"
+APP_ID = ENV.fetch("APP_IDENTIFIER", "com.example.ShopDDD")
+
+platform :ios do
+  desc "Run the unit tests locally (same tests as CI)"
+  lane :tests do
+    run_tests(project: PROJECT, scheme: SCHEME, code_coverage: true)
+  end
+
+  desc "Build the app and upload it to TestFlight"
+  lane :beta do
+    setup_ci # temporary keychain on CI machines; does nothing locally
+
+    api_key = app_store_connect_api_key(
+      key_id: ENV.fetch("ASC_KEY_ID"),
+      issuer_id: ENV.fetch("ASC_ISSUER_ID"),
+      key_content: ENV.fetch("ASC_KEY_CONTENT"),
+      is_key_content_base64: true
+    )
+
+    # Downloads the distribution certificate + profile from your private "match" repo.
+    match(type: "appstore", app_identifier: APP_ID, readonly: true, api_key: api_key)
+
+    update_code_signing_settings(
+      path: PROJECT,
+      targets: [SCHEME],
+      use_automatic_signing: false,
+      team_id: ENV.fetch("TEAM_ID"),
+      bundle_identifier: APP_ID,
+      code_sign_identity: "Apple Distribution",
+      profile_name: "match AppStore #{APP_ID}"
+    )
+
+    build_app(
+      project: PROJECT,
+      scheme: SCHEME,
+      export_method: "app-store",
+      # Unique build number per CI run.
+      xcargs: "CURRENT_PROJECT_VERSION=#{ENV.fetch('GITHUB_RUN_NUMBER', '1')}"
+    )
+
+    upload_to_testflight(api_key: api_key, skip_waiting_for_build_processing: true)
+  end
+end

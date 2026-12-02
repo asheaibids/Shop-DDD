@@ -1,0 +1,38 @@
+included:
+  - ShopDDD
+  - ShopDDDTests
+
+excluded:
+  - fastlane
+  - DerivedData
+  - .build
+
+disabled_rules:
+  - trailing_comma        # trailing commas make diffs cleaner
+
+opt_in_rules:
+  - empty_count
+  - first_where
+  - sorted_first_last
+  - toggle_bool
+
+line_length:
+  warning: 140
+  error: 200
+  ignores_comments: true
+
+identifier_name:
+  excluded:
+    - id
+    - x
+    - y
+
+# Example of an architecture rule enforced in CI:
+# SwiftUI must stay in the Presentation and App layers.
+custom_rules:
+  no_swiftui_outside_presentation:
+    name: "SwiftUI outside Presentation"
+    regex: '^import SwiftUI'
+    included: '.*/(Domain|Application|Infrastructure)/.*\.swift'
+    message: "Domain, Application and Infrastructure must not depend on SwiftUI."
+    severity: error

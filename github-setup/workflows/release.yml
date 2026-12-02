@@ -1,0 +1,50 @@
+# Builds the app and uploads it to TestFlight.
+# Triggered manually (Actions tab → Release → Run workflow) or by pushing a tag like v1.0.0.
+# Needs an Apple Developer account and the secrets listed in docs/CI-CD.md.
+name: Release
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  testflight:
+    name: TestFlight
+    runs-on: macos-15
+    timeout-minutes: 60
+    # The "production" environment can require a manual approval before this job runs
+    # (Settings → Environments → production → Required reviewers).
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+
+      # Uses the runner image's default Xcode (Xcode 16+ is required).
+      # To pin a version instead, add:
+      #   - uses: maxim-lobanov/setup-xcode@v1
+      #     with:
+      #       xcode-version: latest-stable
+      - name: Show Xcode version
+        run: xcodebuild -version
+
+      - name: Set up Ruby and Fastlane
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.3"
+          bundler-cache: true
+
+      - name: Build and upload to TestFlight
+        run: bundle exec fastlane beta
+        env:
+          APP_IDENTIFIER: ${{ vars.APP_IDENTIFIER }}
+          TEAM_ID: ${{ secrets.TEAM_ID }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_CONTENT: ${{ secrets.ASC_KEY_CONTENT }}
+          MATCH_GIT_URL: ${{ secrets.MATCH_GIT_URL }}
+          MATCH_PASSWORD: ${{ secrets.MATCH_PASSWORD }}
+          MATCH_GIT_BASIC_AUTHORIZATION: ${{ secrets.MATCH_GIT_BASIC_AUTHORIZATION }}

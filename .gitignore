@@ -1,0 +1,28 @@
+# Xcode
+xcuserdata/
+DerivedData/
+*.xcresult
+*.xcuserstate
+build/
+
+# Swift Package Manager
+.build/
+.swiftpm/
+
+# Fastlane
+fastlane/report.xml
+fastlane/Preview.html
+fastlane/screenshots/
+fastlane/test_output/
+*.ipa
+*.dSYM.zip
+
+# Secrets: never commit signing files or API keys
+*.p12
+*.mobileprovision
+*.p8
+.env
+.env.*
+
+# macOS
+.DS_Store
